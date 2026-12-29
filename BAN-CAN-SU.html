@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ban Cán Sự – Biên bản sinh hoạt lớp</title>
+<style>
+:root{--bg:#0f1117;--bg2:#161820;--card:#1c1f2e;--card2:#22263a;--border:#2d3154;--accent:#6c8ef5;--accent2:#a78bfa;--green:#34d399;--red:#f87171;--yellow:#fbbf24;--text:#e2e8f0;--text2:#94a3b8}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--text);font-family:'Nunito',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:15px;min-height:100vh;padding-bottom:40px}
+.header{background:linear-gradient(135deg,#1a1060 0%,#0f1117 100%);padding:16px;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:50}
+.header h1{font-size:16px;font-weight:800}
+.header p{font-size:12px;color:var(--text2);margin-top:2px}
+.wrap{padding:16px;max-width:760px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:18px;margin-bottom:14px}
+.card h2{font-size:16px;font-weight:800;margin-bottom:6px}
+.card p.d{font-size:13px;color:var(--text2);line-height:1.6;margin-bottom:12px}
+label.f{display:block;font-size:11px;font-weight:700;color:var(--text2);letter-spacing:.4px;text-transform:uppercase;margin:14px 0 5px}
+input,textarea,select{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px 12px;color:var(--text);font-family:inherit;font-size:15px;outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--accent)}
+textarea{resize:vertical;line-height:1.6;min-height:120px}
+.btn{display:flex;align-items:center;justify-content:center;gap:6px;padding:12px 16px;border-radius:12px;border:none;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;width:100%}
+.btn+.btn{margin-top:8px}
+.b1{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff}
+.b2{background:var(--card2);border:1px solid var(--border);color:var(--text2)}
+.b3{background:linear-gradient(135deg,#059669,var(--green));color:#fff}
+.roles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.role{background:var(--card2);border:1.5px solid var(--border);border-radius:14px;padding:16px 8px;text-align:center;cursor:pointer;font-weight:700;font-size:13px}
+.role .i{font-size:28px;display:block;margin-bottom:6px}
+.role.sel{border-color:var(--accent);background:rgba(108,142,245,.15)}
+.row{display:flex;gap:8px;align-items:center}
+.row>*{flex:1}
+.micbar{display:flex;justify-content:space-between;align-items:center;margin:14px 0 5px;gap:8px}
+.micbar label.f{margin:0}
+.mic{flex:none;width:auto;padding:6px 12px;border-radius:20px;border:1px solid var(--border);background:var(--card2);color:var(--text);font-size:12px;font-weight:700;cursor:pointer}
+.mic.rec{background:rgba(248,113,113,.2);border-color:var(--red);color:var(--red);animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.55}}
+.info{background:rgba(108,142,245,.1);border:1px solid rgba(108,142,245,.3);border-radius:10px;padding:11px 12px;font-size:12.5px;color:var(--text2);line-height:1.7}
+.warn{background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.35);border-radius:10px;padding:11px 12px;font-size:12.5px;color:var(--yellow);line-height:1.6}
+.calc{background:var(--bg);border:1px dashed var(--border);border-radius:10px;padding:12px;margin-top:12px;font-size:14px;line-height:1.9}
+.calc b{color:var(--green)}
+.badge{display:inline-block;font-size:11px;font-weight:800;padding:3px 9px;border-radius:20px;background:rgba(108,142,245,.18);color:var(--accent)}
+.toast{position:fixed;top:78px;left:50%;transform:translateX(-50%) translateY(-20px);background:var(--green);color:#fff;padding:10px 18px;border-radius:20px;font-size:13px;font-weight:700;opacity:0;transition:all .3s;z-index:999;pointer-events:none;max-width:92vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.err{background:var(--red)}
+.link{background:none;border:none;color:var(--text2);font-size:12px;text-decoration:underline;cursor:pointer;padding:10px;display:block;margin:6px auto 0}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<div class="toast" id="toast"></div>
+<div class="header"><h1 id="hTitle">📝 Ban Cán Sự – Biên bản sinh hoạt lớp</h1><p id="hSub">Ghi nội dung sinh hoạt lớp hàng tuần</p></div>
+<div class="wrap">
+
+<!-- 1. NẠP CẤU HÌNH -->
+<div id="scrSetup" class="hidden">
+  <div class="card">
+    <h2>📥 Nạp file từ thầy/cô chủ nhiệm</h2>
+    <p class="d">Chỉ làm 1 lần trên máy này. Thầy/cô chủ nhiệm gửi file <b>.json</b> (qua Zalo), em bấm nút bên dưới để chọn file đó.</p>
+    <input type="file" id="cfgFile" accept=".json" class="hidden" onchange="importCfg(event)">
+    <button class="btn b1" onclick="document.getElementById('cfgFile').click()">📂 Chọn file cấu hình</button>
+  </div>
+</div>
+
+<!-- 2. CHỌN VAI TRÒ + PIN -->
+<div id="scrRole" class="hidden">
+  <div class="card">
+    <h2>🔐 Em là ai?</h2>
+    <p class="d">Chọn đúng chức vụ của em rồi nhập mã PIN thầy/cô đã cấp. Mỗi người chỉ ghi được phần việc của mình.</p>
+    <div class="roles" id="roleGrid"></div>
+    <div id="pinBox" class="hidden">
+      <label class="f" id="pinLabel">Mã PIN</label>
+      <input type="password" id="pinInput" inputmode="numeric" autocomplete="off" placeholder="Nhập mã PIN" onkeydown="if(event.key==='Enter')checkPin()">
+      <button class="btn b1" style="margin-top:12px" onclick="checkPin()">Vào ghi biên bản</button>
+    </div>
+  </div>
+</div>
+
+<!-- 3. MÀN HÌNH CHÍNH -->
+<div id="scrMain" class="hidden">
+  <div class="card">
+    <div class="row" style="margin-bottom:10px"><span class="badge" id="roleBadge"></span></div>
+    <label class="f" style="margin-top:0">Tuần</label>
+    <select id="weekSel" onchange="onWeek()"></select>
+    <p class="d" id="weekInfo" style="margin:10px 0 0"></p>
+  </div>
+  <div id="formArea"></div>
+  <div class="card">
+    <button class="btn b3" onclick="saveSend()">💾 Lưu &amp; gửi cho thầy/cô chủ nhiệm</button>
+    <button class="btn b2" onclick="pullServer(true)">🔄 Lấy lại nội dung đã gửi từ Sheet</button>
+    <button class="link" onclick="changeRole()">Đổi chức vụ</button>
+  </div>
+</div>
+</div>
+
+<script>
+/* ===== CẤU HÌNH & HẰNG SỐ ===== */
+const DEFAULT_ROLE_PINS={truong:'1212',hoctap:'2323',laodong:'3434',thuky:'4545'};
+const ROLES={
+  truong:{name:'Lớp trưởng',icon:'🎖️'},
+  hoctap:{name:'Lớp phó học tập',icon:'📚'},
+  laodong:{name:'Lớp phó Lao động – Văn thể',icon:'🧹'},
+  thuky:{name:'Thư kí',icon:'✍️'}
+};
+let cfg=null, role=null, pendingRole=null, week=1, serverRows=[];
+
+function $(id){return document.getElementById(id);}
+function toast(m,err){const t=$('toast');t.textContent=m;t.className='toast'+(err?' err':'');t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2800);}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function show(id){['scrSetup','scrRole','scrMain'].forEach(x=>$(x).classList.toggle('hidden',x!==id));}
+
+/* ===== TUẦN HỌC ===== */
+function yearStart(){const p=(cfg.yearStart||'2026-09-07').split('-');return new Date(+p[0],+p[1]-1,+p[2]);}
+function weekMonday(w){const s=yearStart();return new Date(s.getFullYear(),s.getMonth(),s.getDate()+(w-1)*7);}
+function curWeek(){const n=new Date();n.setHours(0,0,0,0);return Math.min(35,Math.max(1,Math.floor((n-yearStart())/604800000)+1));}
+function fmt(d){return d.getDate()+'/'+(d.getMonth()+1);}
+function meetDate(w){const m=weekMonday(w);return new Date(m.getFullYear(),m.getMonth(),m.getDate()+(cfg.dayOffset==null?4:Number(cfg.dayOffset)));}
+const THU=['Chủ nhật','Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy'];
+
+/* ===== KHỞI ĐỘNG ===== */
+function init(){
+  try{cfg=JSON.parse(localStorage.getItem('bcs_cfg')||'null');}catch(e){cfg=null;}
+  if(!cfg){show('scrSetup');return;}
+  $('hSub').textContent='Lớp '+(cfg.className||'')+(cfg.teacher?' – '+cfg.teacher:'');
+  role=localStorage.getItem('bcs_role');
+  if(role&&ROLES[role]){enterMain();}else{showRoles();}
+}
+function importCfg(ev){
+  const f=ev.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=e=>{
+    try{
+      const d=JSON.parse(e.target.result);
+      if(d.type!=='bancansu')throw new Error('sai file');
+      localStorage.setItem('bcs_cfg',JSON.stringify(d));
+      toast('✅ Đã nạp cấu hình lớp '+(d.className||''));
+      init();
+    }catch(err){toast('❌ File không đúng. Hãy xin lại file "Ban cán sự" từ thầy/cô.',true);}
+  };
+  r.readAsText(f);ev.target.value='';
+}
+
+/* ===== VAI TRÒ + PIN ===== */
+function showRoles(){
+  $('roleGrid').innerHTML=Object.keys(ROLES).map(k=>`<div class="role" id="role_${k}" onclick="pickRole('${k}')"><span class="i">${ROLES[k].icon}</span>${ROLES[k].name}</div>`).join('');
+  $('pinBox').classList.add('hidden');pendingRole=null;show('scrRole');
+}
+function pickRole(k){
+  pendingRole=k;
+  Object.keys(ROLES).forEach(x=>$('role_'+x).classList.toggle('sel',x===k));
+  $('pinLabel').textContent='Mã PIN của '+ROLES[k].name;
+  $('pinInput').value='';$('pinBox').classList.remove('hidden');$('pinInput').focus();
+}
+function checkPin(){
+  if(!pendingRole)return;
+  const pins=Object.assign({},DEFAULT_ROLE_PINS,cfg.rolePins||{});
+  if($('pinInput').value.trim()!==String(pins[pendingRole])){toast('❌ Sai mã PIN!',true);return;}
+  role=pendingRole;localStorage.setItem('bcs_role',role);enterMain();
+}
+function changeRole(){
+  if(!confirm('Đổi chức vụ trên máy này? Em sẽ cần nhập mã PIN của chức vụ mới.'))return;
+  localStorage.removeItem('bcs_role');role=null;showRoles();
+}
+
+/* ===== MÀN HÌNH CHÍNH ===== */
+function enterMain(){
+  $('roleBadge').textContent=ROLES[role].icon+' '+ROLES[role].name;
+  const sel=$('weekSel');sel.innerHTML='';
+  for(let w=1;w<=35;w++){const o=document.createElement('option');o.value=w;o.textContent='Tuần '+w+' ('+fmt(weekMonday(w))+' – '+fmt(new Date(weekMonday(w).getTime()+5*86400000))+')';sel.appendChild(o);}
+  week=curWeek();sel.value=week;
+  show('scrMain');
+  pullServer(false).then(()=>renderForm());
+}
+function onWeek(){week=Number($('weekSel').value);pullServer(false).then(()=>renderForm());}
+
+/* Các ô nhập theo từng vai trò */
+const FIELDS={
+  thuky:[
+    {k:'vang',label:'Vắng mặt (ghi họ tên, có phép / không phép)',rows:3},
+    {k:'yKien',label:'b) Ý kiến của các bạn học sinh khác',rows:8,hint:'Ghi lại các bạn phát biểu: góp ý, đề nghị, ý kiến phản ánh…'},
+    {k:'keHoach',label:'2. Kế hoạch tuần tới (nề nếp, học tập, phong trào…)',rows:8},
+    {k:'gvcn',label:'3. Giáo viên chủ nhiệm nhận xét các hoạt động trong tuần',rows:8,hint:'Ghi lại lời nhận xét, dặn dò của thầy/cô chủ nhiệm.'}
+  ],
+  hoctap:[{k:'pht',label:'c) Lớp phó học tập nhận xét tình hình học tập của các tổ, cá nhân trong tuần qua',rows:10}],
+  laodong:[{k:'pld',label:'c) Lớp phó Lao động – Văn thể nhận xét tình hình lao động, văn thể của các tổ, cá nhân',rows:10}],
+  truong:[] /* lớp trưởng có khối riêng bên dưới */
+};
+
+function srv(w,k){
+  for(let i=serverRows.length-1;i>=0;i--){const r=serverRows[i];if(String(r.week)===String(w)&&r.key===k)return r;}
+  return null;
+}
+function draftKey(w,k){return 'bcs_d_'+w+'_'+k;}
+function getVal(k){
+  const d=localStorage.getItem(draftKey(week,k));
+  if(d!==null)return d;
+  const r=srv(week,k);return r?String(r.value==null?'':r.value):'';
+}
+function onType(k,v){localStorage.setItem(draftKey(week,k),v);if(role==='truong')calcQuy();}
+
+function numOf(s){const n=parseInt(String(s||'').replace(/[^\d]/g,''),10);return isNaN(n)?0:n;}
+function money(n){return n.toLocaleString('vi-VN');}
+function autoTonTruoc(){
+  let best=-1,val=0;
+  serverRows.forEach(r=>{if(r.key==='quyTon'&&Number(r.week)<week&&Number(r.week)>best){best=Number(r.week);val=numOf(r.value);}});
+  return val;
+}
+
+function taHtml(f){
+  return `<div class="micbar"><label class="f">${f.label}</label><button class="mic" id="mic_${f.k}" onclick="mic('${f.k}')">🎤 Nói</button></div>
+  <textarea id="t_${f.k}" rows="${f.rows||6}" placeholder="${esc(f.hint||'Gõ hoặc bấm 🎤 để đọc cho máy ghi lại…')}" oninput="onType('${f.k}',this.value)">${esc(getVal(f.k))}</textarea>`;
+}
+
+function renderForm(){
+  const m=weekMonday(week),md=meetDate(week);
+  $('weekInfo').innerHTML='Tuần '+week+': '+fmt(m)+' – '+fmt(new Date(m.getTime()+5*86400000))+'/'+m.getFullYear()+'. Buổi sinh hoạt dự kiến: <b>'+THU[md.getDay()]+' '+fmt(md)+'/'+md.getFullYear()+'</b>.';
+  let h='';
+  if(role==='truong'){
+    h+=`<div class="card"><h2>💰 d) Thu – chi quỹ lớp</h2><p class="d">Chỉ cần nhập số tiền thu, chi. Máy tự cộng với tiền tồn tuần trước.</p>
+      <label class="f" style="margin-top:0">Tiền thu tuần qua (đồng)</label>
+      <input id="i_quyThu" inputmode="numeric" placeholder="VD: 150000" value="${esc(getVal('quyThu'))}" oninput="onType('quyThu',this.value)">
+      <label class="f">Tiền tồn tuần trước (đồng) — để trống nếu muốn máy tự lấy</label>
+      <input id="i_quyTonTruoc" inputmode="numeric" placeholder="Tự động: ${money(autoTonTruoc())}" value="${esc(getVal('quyTonTruoc'))}" oninput="onType('quyTonTruoc',this.value)">
+      <label class="f">Tổng số tiền chi (đồng)</label>
+      <input id="i_quyChi" inputmode="numeric" placeholder="VD: 50000" value="${esc(getVal('quyChi'))}" oninput="onType('quyChi',this.value)">
+      ${taHtml({k:'quyNoiDung',label:'Nội dung chi',rows:3,hint:'VD: Mua giẻ lau bảng, mua nước lau sàn…'})}
+      <div class="calc" id="quyCalc"></div></div>
+      <div class="card"><h2>🎖️ đ) Nhận xét chung của lớp trưởng</h2>${taHtml({k:'nxLop',label:'Lớp trưởng nhận xét chung tình hình hoạt động của lớp trong tuần qua',rows:8})}</div>`;
+  }else{
+    h+='<div class="card"><h2>'+ROLES[role].icon+' Phần của '+ROLES[role].name+'</h2><div class="info" style="margin-bottom:6px">🎤 Bấm nút <b>Nói</b> rồi đọc to, máy sẽ tự chuyển thành chữ (dùng Chrome / Edge, có mạng). Đọc xong bấm nút lần nữa để dừng, rồi sửa lại cho đúng.</div>';
+    FIELDS[role].forEach(f=>{h+=taHtml(f);});
+    h+='</div>';
+  }
+  $('formArea').innerHTML=h;
+  FIELDS[role].concat(role==='truong'?[{k:'quyNoiDung'},{k:'nxLop'}]:[]).forEach(f=>attachMic(f.k));
+  if(role==='truong')calcQuy();
+}
+
+function calcQuy(){
+  const thu=numOf($('i_quyThu').value),chi=numOf($('i_quyChi').value);
+  const tt=$('i_quyTonTruoc').value.trim()!==''?numOf($('i_quyTonTruoc').value):autoTonTruoc();
+  const ton=thu+tt-chi;
+  $('quyCalc').innerHTML='Tổng thu (thu tuần qua + tồn tuần trước): <b>'+money(thu+tt)+' đồng</b><br>Tổng chi: <b>'+money(chi)+' đồng</b><br>Số tiền tồn: <b>'+money(ton)+' đồng</b>'+(ton<0?'<br><span style="color:var(--red)">⚠️ Tiền tồn bị âm — kiểm tra lại số liệu!</span>':'');
+  return {ton};
+}
+
+/* ===== ĐỌC → CHỮ (ghi âm) ===== */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const recs={};
+function attachMic(k){const b=$('mic_'+k);if(b&&!SR)b.classList.add('hidden');}
+function mic(k){
+  const btn=$('mic_'+k),ta=$('t_'+k);
+  if(!SR){toast('Trình duyệt này chưa hỗ trợ. Dùng Chrome/Edge hoặc bấm vào micro trên bàn phím điện thoại.',true);return;}
+  if(recs[k]){recs[k].stop();return;}
+  Object.keys(recs).forEach(x=>recs[x].stop());
+  const rec=new SR();rec.lang='vi-VN';rec.continuous=true;rec.interimResults=true;
+  const base=ta.value;let fin='';
+  rec.onresult=e=>{
+    let interim='';
+    for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)fin+=t.trim()+' ';else interim+=t;}
+    ta.value=(base?base.replace(/\s+$/,'')+' ':'')+fin+interim;
+    onType(k,ta.value);
+  };
+  rec.onerror=e=>{if(e.error!=='no-speech'&&e.error!=='aborted')toast('Mic lỗi: '+e.error+' (kiểm tra quyền micro / mạng)',true);};
+  rec.onend=()=>{delete recs[k];btn.classList.remove('rec');btn.textContent='🎤 Nói';ta.value=ta.value.trim();onType(k,ta.value);};
+  recs[k]=rec;btn.classList.add('rec');btn.textContent='⏹ Dừng';
+  try{rec.start();}catch(e){delete recs[k];btn.classList.remove('rec');btn.textContent='🎤 Nói';}
+}
+
+/* ===== ĐỒNG BỘ VỚI GOOGLE SHEET ===== */
+function pullServer(manual){
+  const url=(cfg.scriptUrl||'').trim();
+  if(!url){if(manual)toast('Chưa có địa chỉ đồng bộ — báo thầy/cô gửi lại file.',true);return Promise.resolve();}
+  return fetch(url+'?action=getBienBan').then(r=>r.json()).then(rows=>{
+    serverRows=Array.isArray(rows)?rows:[];
+    if(manual){
+      if(!confirm('Lấy nội dung đã gửi trên Sheet và thay cho bản đang gõ trên máy?'))return;
+      Object.keys(localStorage).filter(k=>k.indexOf('bcs_d_'+week+'_')===0).forEach(k=>localStorage.removeItem(k));
+      renderForm();toast('✅ Đã lấy lại từ Sheet');
+    }
+  }).catch(()=>{if(manual)toast('❌ Không kết nối được Sheet. Kiểm tra mạng.',true);});
+}
+
+function myFields(){
+  const get=k=>($('t_'+k)?$('t_'+k).value:($('i_'+k)?$('i_'+k).value:getVal(k)));
+  const out={};
+  if(role==='truong'){
+    const c=calcQuy();
+    out.quyThu=get('quyThu');out.quyTonTruoc=get('quyTonTruoc');out.quyChi=get('quyChi');
+    out.quyNoiDung=get('quyNoiDung');out.nxLop=get('nxLop');out.quyTon=String(c.ton);
+  }else{FIELDS[role].forEach(f=>{out[f.k]=get(f.k);});}
+  return out;
+}
+
+function saveSend(){
+  const url=(cfg.scriptUrl||'').trim();
+  if(!url){toast('Chưa có địa chỉ đồng bộ — báo thầy/cô gửi lại file.',true);return;}
+  const fields=myFields();
+  if(Object.keys(fields).every(k=>k==='quyTon'||String(fields[k]).trim()==='')){toast('Chưa có nội dung nào để gửi!',true);return;}
+  toast('Đang gửi…');
+  fetch(url,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},
+    body:JSON.stringify({type:'bienban',data:{week:String(week),role:role,fields:fields}})})
+  .then(()=>new Promise(r=>setTimeout(r,2000)))
+  .then(()=>fetch(url+'?action=getBienBan')).then(r=>r.json())
+  .then(rows=>{
+    serverRows=rows;
+    const probe=Object.keys(fields).find(k=>k!=='quyTon'&&String(fields[k]).trim()!=='');
+    const r=probe?srv(week,probe):null;
+    if(r&&String(r.value)===String(fields[probe])){
+      Object.keys(fields).forEach(k=>localStorage.removeItem(draftKey(week,k)));
+      toast('✅ Đã gửi cho thầy/cô chủ nhiệm!');
+    }else toast('⚠️ Đã gửi nhưng chưa thấy trên Sheet. Bấm Lưu & gửi lại sau ít phút.',true);
+  })
+  .catch(()=>toast('❌ Gửi thất bại — kiểm tra mạng rồi bấm lại. Nội dung vẫn được giữ trên máy.',true));
+}
+
+init();
+</script>
+</body>
+</html>
